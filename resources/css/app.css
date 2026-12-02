@@ -1,0 +1,386 @@
+@import 'tailwindcss';
+@import '@fontsource/fredoka/500.css';
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* ============================================================
+   TEMA WANMOEIN: krem + marun + biru bergaris, huruf membulat
+   Warna dan font dipusatkan di sini (@theme dan :root).
+   Semua animasi dimatikan otomatis jika perangkat meminta
+   "reduce motion".
+   ============================================================ */
+
+@theme {
+    --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+    --font-display: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+
+    --color-stone-50: #fdf6e3;
+    --color-stone-100: #f8ecd0;
+    --color-stone-200: #ecdcc6;
+    --color-stone-300: #d7c3b0;
+    --color-stone-400: #b39688;
+    --color-stone-500: #8a6a66;
+    --color-stone-600: #74403f;
+    --color-stone-700: #5b2323;
+    --color-stone-800: #451818;
+    --color-stone-900: #3b1212;
+}
+
+:root {
+    --ink: #4f1717;
+    --maroon: #5b1a1a;
+    --cream: #fdf6e3;
+    --paper: #fffdf7;
+    --blue: #bcd6ee;
+    --blue-soft: #dbe9f6;
+    --pink: #f8bfd0;
+    --butter: #fbe7b0;
+    --line: rgba(91, 26, 26, 0.18);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Dasar ---------- */
+body {
+    position: relative;
+    isolation: isolate;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background-color: var(--cream);
+}
+
+/* Pita garis biru di atas halaman, memudar ke bawah */
+body::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 320px;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--blue) 0 34px, transparent 34px 68px);
+    -webkit-mask-image: linear-gradient(#000 30%, transparent);
+    mask-image: linear-gradient(#000 30%, transparent);
+    opacity: 0.85;
+}
+
+h1 {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 0.45rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--maroon);
+}
+/* Garis bergelombang di bawah judul */
+h1::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 10px;
+    width: 100%;
+    max-width: 9rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23f08fb0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x;
+}
+
+h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    color: var(--maroon);
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--maroon);
+    outline-offset: 3px;
+}
+
+/* ---------- Header ---------- */
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--maroon);
+    text-decoration: none;
+}
+.brand small {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 0.65rem;
+    background: var(--pink);
+    color: var(--maroon);
+    border-radius: 9999px;
+    padding: 0.2rem 0.55rem;
+    transform: rotate(-5deg);
+    transition: transform 0.4s var(--spring);
+}
+.brand:hover small { transform: rotate(4deg) scale(1.12); }
+
+.chip {
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--paper);
+    border: 1.5px solid var(--maroon);
+    border-radius: 9999px;
+    padding: 0.3rem 0.85rem;
+}
+.pill-btn {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--maroon);
+    background: var(--paper);
+    border: 1.5px solid var(--maroon);
+    border-radius: 9999px;
+    padding: 0.3rem 0.95rem;
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), background-color 0.15s;
+}
+.pill-btn:hover { background: var(--pink); transform: translateY(-2px); }
+.pill-btn:active { transform: scale(0.93); }
+
+.nav-pill {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--maroon);
+    text-decoration: none;
+    background: var(--paper);
+    border: 1.5px solid var(--maroon);
+    border-radius: 9999px;
+    padding: 0.25rem 0.9rem;
+    transition: transform 0.3s var(--spring), background-color 0.15s;
+}
+.nav-pill:hover { background: var(--blue-soft); transform: translateY(-3px) rotate(-2deg); }
+.nav-pill:active { transform: scale(0.94); }
+.nav-pill.aktif { background: var(--maroon); color: var(--cream); }
+
+/* ---------- Tombol (terasa "ditekan") ---------- */
+[class*='bg-stone-900'] {
+    background: var(--maroon);
+    color: var(--cream);
+    border: 0;
+    border-radius: 9999px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #2d0b0b;
+    transition: transform 0.25s var(--spring), box-shadow 0.2s, background-color 0.15s;
+}
+[class*='bg-stone-900']:hover {
+    background: #74272a;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 #2d0b0b;
+}
+[class*='bg-stone-900']:active {
+    transform: translateY(2px) scale(0.97);
+    box-shadow: 0 1px 0 #2d0b0b;
+}
+
+[class*='bg-green-700'] {
+    background: #c5e3b5;
+    color: var(--ink);
+    border: 0;
+    border-radius: 9999px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #86ad74;
+    transition: transform 0.25s var(--spring), box-shadow 0.2s, background-color 0.15s;
+}
+[class*='bg-green-700']:hover { background: #b3d99f; transform: translateY(-2px); box-shadow: 0 5px 0 #86ad74; }
+[class*='bg-green-700']:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 #86ad74; }
+
+[class*='bg-red-700'] {
+    background: #f6b3b3;
+    color: var(--ink);
+    border: 0;
+    border-radius: 9999px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #cf7a7a;
+    transition: transform 0.25s var(--spring), box-shadow 0.2s, background-color 0.15s;
+}
+[class*='bg-red-700']:hover { background: #f19c9c; transform: translateY(-2px); box-shadow: 0 5px 0 #cf7a7a; }
+[class*='bg-red-700']:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 #cf7a7a; }
+
+a[class*='border-stone-300'],
+button[class*='border-stone-300'] {
+    background: var(--paper);
+    color: var(--maroon);
+    font-weight: 700;
+    border: 1.5px solid var(--maroon);
+    border-radius: 9999px;
+    transition: transform 0.25s var(--spring), background-color 0.15s;
+}
+a[class*='border-stone-300']:hover,
+button[class*='border-stone-300']:hover { background: var(--blue-soft); transform: translateY(-2px); }
+a[class*='border-stone-300']:active,
+button[class*='border-stone-300']:active { transform: scale(0.95); }
+
+/* Tautan teks di tabel */
+a[class*='text-blue-700'] { color: #2d5f8a; font-weight: 700; }
+a[class*='text-blue-700']:hover {
+    text-decoration: underline wavy #f08fb0;
+    text-underline-offset: 5px;
+}
+button[class*='text-red-700'] { font-weight: 700; }
+button[class*='text-red-700']:hover { text-decoration: underline wavy #f08fb0; text-underline-offset: 5px; }
+
+/* ---------- Form ---------- */
+input:not([type='checkbox']):not([type='hidden']),
+select {
+    background: var(--paper);
+    border: 1.5px solid rgba(91, 26, 26, 0.28);
+    border-radius: 0.9rem;
+    transition: border-color 0.15s, box-shadow 0.2s;
+}
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--maroon);
+    box-shadow: 0 0 0 4px rgba(188, 214, 238, 0.9);
+}
+input[type='checkbox'] { accent-color: var(--maroon); }
+label { font-weight: 700; }
+
+/* ---------- Kartu & tabel ---------- */
+[class*='rounded-lg'] { border-radius: 1.25rem; }
+
+.overflow-x-auto.rounded-lg,
+form.rounded-lg {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+}
+
+.grid > .rounded-lg.bg-white {
+    border: 2px solid #fff;
+    box-shadow: 0 8px 18px -10px rgba(91, 26, 26, 0.35);
+    transition: transform 0.35s var(--spring), box-shadow 0.25s;
+}
+.grid > .rounded-lg.bg-white:nth-child(4n + 1) { background: var(--blue-soft); }
+.grid > .rounded-lg.bg-white:nth-child(4n + 2) { background: #fbd9e3; }
+.grid > .rounded-lg.bg-white:nth-child(4n + 3) { background: var(--butter); }
+.grid > .rounded-lg.bg-white:nth-child(4n + 4) { background: #cfe3f3; }
+.grid > .rounded-lg.bg-white:hover {
+    transform: translateY(-4px) rotate(-0.6deg);
+    box-shadow: 0 14px 24px -10px rgba(91, 26, 26, 0.4);
+}
+.grid > .rounded-lg p.text-xl {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    color: var(--maroon);
+}
+
+thead { background: var(--blue-soft); color: var(--maroon); }
+th { font-weight: 800; font-size: 0.78rem; letter-spacing: 0.03em; }
+tbody tr { transition: background-color 0.15s; }
+tbody tr:hover { background: #fff1d2; }
+
+/* Badge status (warna status tetap, bentuk pill) */
+span.rounded.text-xs {
+    border-radius: 9999px;
+    border: 1px solid currentColor;
+    font-weight: 800;
+}
+
+/* ---------- Form transaksi: stepper + total ---------- */
+.qty-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid transparent;
+    border-radius: 1rem;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+.qty-row.terpilih { background: var(--blue-soft); border-color: #fff; }
+
+.stepper { display: inline-flex; align-items: center; gap: 0.4rem; }
+.step-btn {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--maroon);
+    background: var(--paper);
+    color: var(--maroon);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), background-color 0.15s;
+}
+.step-btn:hover { background: var(--pink); transform: scale(1.12); }
+.step-btn:active { transform: scale(0.85); }
+.stepper input {
+    width: 3.6rem;
+    text-align: center;
+    font-weight: 800;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.total-bar {
+    position: sticky;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    color: var(--cream);
+    background: var(--maroon);
+    border-radius: 9999px;
+    box-shadow: 0 10px 20px -8px rgba(91, 26, 26, 0.6);
+}
+.total-bar strong { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; }
+.bump { animation: bump 0.35s var(--spring); }
+
+/* ---------- Pesan (flash) ---------- */
+main > div[class*='bg-green-50'],
+main > div[class*='bg-red-50'] { cursor: pointer; font-weight: 600; }
+.flash-out { opacity: 0; transform: translateY(-8px); transition: opacity 0.3s, transform 0.3s; }
+
+/* ---------- Animasi (hanya bila tidak ada reduce motion) ---------- */
+@keyframes naik { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.88) translateY(10px); } }
+@keyframes geser { to { background-position-x: 68px; } }
+@keyframes gelombang { from { width: 0; } }
+@keyframes bump { 40% { transform: scale(1.14); } }
+
+@media (prefers-reduced-motion: no-preference) {
+    body::before { animation: geser 16s linear infinite; }
+    h1::after { animation: gelombang 0.9s 0.25s ease-out backwards; }
+
+    main > * { animation: naik 0.55s ease-out backwards; }
+    main > :nth-child(2) { animation-delay: 60ms; }
+    main > :nth-child(3) { animation-delay: 120ms; }
+    main > :nth-child(4) { animation-delay: 180ms; }
+    main > :nth-child(5) { animation-delay: 240ms; }
+    main > :nth-child(n + 6) { animation-delay: 300ms; }
+
+    .grid > .rounded-lg { animation: pop 0.55s var(--spring) backwards; }
+    .grid > .rounded-lg:nth-child(2) { animation-delay: 90ms; }
+    .grid > .rounded-lg:nth-child(3) { animation-delay: 180ms; }
+    .grid > .rounded-lg:nth-child(4) { animation-delay: 270ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}
