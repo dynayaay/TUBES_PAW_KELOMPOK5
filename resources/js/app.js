@@ -73,3 +73,168 @@ document.querySelectorAll('[data-qty-form]').forEach((form) => {
     form.addEventListener('input', hitung);
     hitung();
 });
+
+/* 4. Sidebar bisa diciutkan (diingat di browser) */
+const shell = document.querySelector('[data-shell]');
+const tombolCiut = document.querySelector('[data-collapse]');
+if (shell && tombolCiut) {
+    const KUNCI = 'wanmoein.sidebarCiut';
+    let awal = false;
+    try { awal = localStorage.getItem(KUNCI) === '1'; } catch (e) { /* storage dimatikan */ }
+    shell.classList.toggle('ciut', awal);
+
+    tombolCiut.addEventListener('click', () => {
+        const ciut = shell.classList.toggle('ciut');
+        try { localStorage.setItem(KUNCI, ciut ? '1' : '0'); } catch (e) { /* abaikan */ }
+    });
+}
+
+/* 5. Cari halaman cepat: Ctrl+K */
+const palet = document.querySelector('[data-palette]');
+if (palet) {
+    const input = palet.querySelector('[data-palette-input]');
+    const daftar = palet.querySelector('[data-palette-list]');
+    const halaman = [...document.querySelectorAll('.side-nav a.nav-pill')].map((a) => ({
+        label: a.querySelector('.nav-label').textContent.trim(),
+        href: a.href,
+        ikon: a.querySelector('svg').outerHTML,
+    }));
+    let tampil = [];
+    let dipilih = 0;
+
+    const sorot = () => {
+        daftar.querySelectorAll('li').forEach((li, i) => li.classList.toggle('dipilih', i === dipilih));
+        daftar.children[dipilih]?.scrollIntoView({ block: 'nearest' });
+    };
+
+    const gambar = () => {
+        daftar.replaceChildren();
+        if (!tampil.length) {
+            const kosong = document.createElement('li');
+            kosong.className = 'kosong';
+            kosong.textContent = 'Tidak ada halaman yang cocok.';
+            daftar.append(kosong);
+            return;
+        }
+        tampil.forEach((n, i) => {
+            const li = document.createElement('li');
+            li.setAttribute('role', 'option');
+            li.insertAdjacentHTML('afterbegin', n.ikon); // ikon SVG buatan kita sendiri
+            const teks = document.createElement('span');
+            teks.textContent = n.label;
+            li.append(teks);
+            li.addEventListener('mousemove', () => {
+                if (dipilih !== i) { dipilih = i; sorot(); }
+            });
+            li.addEventListener('click', () => { window.location.href = n.href; });
+            daftar.append(li);
+        });
+        sorot();
+    };
+
+    const saring = () => {
+        const kata = input.value.trim().toLowerCase();
+        tampil = halaman.filter((n) => n.label.toLowerCase().includes(kata));
+        dipilih = 0;
+        gambar();
+    };
+
+    const buka = () => {
+        if (palet.open) return;
+        palet.showModal();
+        input.value = '';
+        saring();
+        input.focus();
+    };
+
+    document.querySelectorAll('[data-palette-open]').forEach((b) => b.addEventListener('click', buka));
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            palet.open ? palet.close() : buka();
+        }
+    });
+    input.addEventListener('input', saring);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); dipilih = Math.min(dipilih + 1, tampil.length - 1); sorot(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); dipilih = Math.max(dipilih - 1, 0); sorot(); }
+        else if (e.key === 'Enter' && tampil[dipilih]) { window.location.href = tampil[dipilih].href; }
+    });
+    palet.addEventListener('click', (e) => { if (e.target === palet) palet.close(); });
+}
+
+/* 6. Konfirmasi hapus/batal memakai dialog sendiri, bukan confirm() bawaan browser */
+const dialogYakin = document.querySelector('[data-konfirmasi]');
+if (dialogYakin) {
+    const pesan = dialogYakin.querySelector('[data-konfirmasi-pesan]');
+    const ya = dialogYakin.querySelector('[data-konfirmasi-ya]');
+    const batal = dialogYakin.querySelector('[data-konfirmasi-batal]');
+    let formTertunda = null;
+
+    document.querySelectorAll('form[onsubmit*="confirm("]').forEach((form) => {
+        const cocok = form.getAttribute('onsubmit').match(/confirm\('([^']*)'\)/);
+        form.dataset.pesan = cocok ? cocok[1] : 'Lanjutkan tindakan ini?';
+        form.dataset.konfirmasi = '1';
+        form.removeAttribute('onsubmit');
+    });
+
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.dataset.konfirmasi) return;
+        e.preventDefault();
+        formTertunda = form;
+        pesan.textContent = form.dataset.pesan;
+        dialogYakin.showModal();
+        batal.focus();
+    });
+
+    ya.addEventListener('click', () => {
+        const form = formTertunda;
+        formTertunda = null;
+        dialogYakin.close();
+        if (form) form.submit();
+    });
+    batal.addEventListener('click', () => { formTertunda = null; dialogYakin.close(); });
+    dialogYakin.addEventListener('click', (e) => { if (e.target === dialogYakin) { formTertunda = null; dialogYakin.close(); } });
+    dialogYakin.addEventListener('cancel', () => { formTertunda = null; });
+}
+
+/* 7. Baris tabel yang punya tautan "Detail" bisa diklik seluruhnya */
+document.querySelectorAll('tbody tr').forEach((tr) => {
+    const tautan = [...tr.querySelectorAll('a')].find((a) => /^detail$/i.test(a.textContent.trim()));
+    if (!tautan) return;
+    tr.classList.add('baris-klik');
+    tr.addEventListener('click', (e) => {
+        if (e.target.closest('a, button, input, select, form')) return;
+        window.location.href = tautan.href;
+    });
+});
+
+/* 8. Kotak saring cepat otomatis untuk tabel dengan 6 baris atau lebih */
+document.querySelectorAll('.overflow-x-auto').forEach((bungkus) => {
+    const tabel = bungkus.querySelector('table');
+    if (!tabel) return;
+    const baris = [...tabel.querySelectorAll('tbody tr')];
+    if (baris.length < 6 || !baris.some((tr) => tr.querySelectorAll('td').length > 1)) return;
+
+    const kotak = document.createElement('div');
+    kotak.className = 'live-cari';
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.placeholder = 'Saring cepat di halaman ini...';
+    input.setAttribute('aria-label', 'Saring tabel');
+    const info = document.createElement('span');
+    kotak.append(input, info);
+    bungkus.before(kotak);
+
+    input.addEventListener('input', () => {
+        const kata = input.value.trim().toLowerCase();
+        let cocok = 0;
+        baris.forEach((tr) => {
+            const ada = tr.textContent.toLowerCase().includes(kata);
+            tr.hidden = !ada;
+            if (ada) cocok++;
+        });
+        info.textContent = kata ? `${cocok} dari ${baris.length} baris` : '';
+    });
+});
